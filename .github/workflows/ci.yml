@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: ruff check
+        run: ruff check .
+
+      - name: ruff format
+        run: ruff format --check .
+
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      # OpenHTF is installed so the callback is tested against a real test run, not
+      # only against hand-written dicts.
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,openhtf]"
+
+      - name: pytest
+        run: pytest -q
+
+  acceptance:
+    name: Fresh-install acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # The README promises a hardware-free demo from a clean checkout, with no
+      # dependencies beyond the standard library. This job keeps that promise honest.
+      - name: Install with no extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Demo runs end to end
+        run: python examples/demo.py --out /tmp/demo
+
+      - name: Demo ledgers verify
+        run: factory-step-ledger verify /tmp/demo/ledger
+
+      - name: The gate exits 1 for the demo's failing units
+        run: |
+          set +e
+          factory-step-ledger coverage /tmp/demo/ledger \
+            --parts examples/parts.csv --units examples/units.csv -o /tmp/demo/gate.md
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "expected exit code 1 from the demo shipment, got $code"
+            exit 1
+          fi
+
+      - name: Tampering is caught
+        run: |
+          python examples/demo.py --out /tmp/tampered --tamper
+          set +e
+          factory-step-ledger verify /tmp/tampered/ledger
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "expected verify to exit 1 on a tampered ledger, got $code"
+            exit 1
+          fi

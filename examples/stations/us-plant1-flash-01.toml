@@ -1,0 +1,19 @@
+# A firmware programming station at a fictional US contract manufacturer.
+# Station profiles live on the station, under the same change control as the rest of
+# its configuration. Paths are relative to this file.
+
+station_id = "us-plant1-flash-01"
+steps = ["software_integration"]
+
+[site]
+site_id = "example-ems-us-plant1"
+name = "Example EMS, Plant 1"
+address = "100 Example Parkway, Springfield, ST 00000, United States"
+country = "US"
+operator_org = "Example EMS, Inc."
+
+# Everything listed here is hashed into each record, so a change to what the station
+# runs shows up in the evidence.
+[[software]]
+name = "flashing playbook"
+path = "../ansible/flash_and_record.yml"

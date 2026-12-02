@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "factory-step-ledger"
+version = "0.1.0"
+description = "Per-unit, tamper-evident records of where factory software integration and testing ran, checked against the BEAD Build America, Buy America process requirements."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Yicheng Li" }]
+keywords = [
+    "manufacturing-test",
+    "openhtf",
+    "factory",
+    "provenance",
+    "bead",
+    "baba",
+    "buy-america",
+    "broadband",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Manufacturing",
+    "Intended Audience :: Telecommunications Industry",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
+# No runtime dependencies: this runs on factory stations, where every extra package is
+# one more thing to keep identical across a fleet.
+dependencies = []
+
+[project.optional-dependencies]
+openhtf = ["openhtf>=1.6"]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6.9",
+    "jsonschema>=4.23",
+]
+
+[project.urls]
+Homepage = "https://github.com/yichenglieng-code/factory-step-ledger"
+Repository = "https://github.com/yichenglieng-code/factory-step-ledger"
+Issues = "https://github.com/yichenglieng-code/factory-step-ledger/issues"
+
+[project.scripts]
+factory-step-ledger = "factory_step_ledger.cli:entrypoint"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/factory_step_ledger"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "factory_step_ledger/_schemas"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

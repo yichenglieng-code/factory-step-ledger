@@ -1,0 +1,117 @@
+{
+  "catalog_id": "bead-baba-2024",
+  "title": "BEAD Build America, Buy America waiver (February 2024): manufacturing processes that must be performed in the United States for the four electronics categories the waiver does not fully waive",
+  "verified_on": "2026-12-01",
+  "sources": [
+    {
+      "id": "W",
+      "title": "BEAD Program Build America, Buy America waiver, Section III.A.2.a (Electronics), page 13",
+      "publisher": "U.S. Department of Commerce / NTIA",
+      "url": "https://www.commerce.gov/sites/default/files/2024-02/BABA%20Waiver%20Signed.pdf",
+      "note": "The normative text. Located through S1 footnote 16. This project could not extract its text; the per-category process lists below are taken from S2, which reproduces them. Confirm against W before relying on them."
+    },
+    {
+      "id": "S1",
+      "title": "Build America, Buy America Compliance and Documentation Requirements and Procedures",
+      "publisher": "NTIA",
+      "date": "October 2025",
+      "url": "https://broadbandusa.ntia.gov/sites/default/files/2025-10/NTIA_BABA_Compliance_and_Reporting_Requirements.pdf",
+      "pages": "10-12, footnote 16"
+    },
+    {
+      "id": "S2",
+      "title": "Build America, Buy America (BABA) Guidance, Version 1",
+      "publisher": "Illinois Office of Broadband",
+      "date": "April 10, 2026",
+      "url": "https://dceo.illinois.gov/content/dam/soi/en/web/dceo/broadband/documents/iob-bead-build-america-buy-america-guidance.pdf",
+      "pages": "4-5"
+    }
+  ],
+  "steps": {
+    "pcb_assembly": {
+      "label": "Printed circuit board (PCB) assembly",
+      "source": "S2"
+    },
+    "line_card_assembly": {
+      "label": "Line card assembly",
+      "source": "S2"
+    },
+    "optical_subassembly_installation": {
+      "label": "Optical sub-assembly installation",
+      "source": "S2"
+    },
+    "housing_assembly": {
+      "label": "Housing assembly",
+      "source": "S2"
+    },
+    "software_integration": {
+      "label": "Software integration",
+      "definition": "Includes firmware integration, installation of licensed software, and customer-specific configuration.",
+      "source": "S2"
+    },
+    "chassis_assembly": {
+      "label": "Chassis assembly",
+      "source": "S2"
+    },
+    "testing_and_quality_assurance": {
+      "label": "Testing and quality assurance",
+      "source": "S2"
+    },
+    "packaging_and_shipping": {
+      "label": "Packaging and shipping",
+      "source": "S2"
+    }
+  },
+  "categories": {
+    "olt": {
+      "label": "Optical line terminals and remote optical line terminals (OLTs / rOLTs)",
+      "steps": [
+        "pcb_assembly",
+        "software_integration",
+        "chassis_assembly",
+        "testing_and_quality_assurance",
+        "packaging_and_shipping"
+      ],
+      "notes": "Per S2, PCB assembly applies to any PCB in the OLT that contains line card (subscriber-facing) functionality.",
+      "source": "S2"
+    },
+    "olt_line_card": {
+      "label": "OLT line cards",
+      "steps": [
+        "pcb_assembly",
+        "line_card_assembly",
+        "software_integration",
+        "chassis_assembly",
+        "testing_and_quality_assurance",
+        "packaging_and_shipping"
+      ],
+      "source": "S2"
+    },
+    "optic_pluggable": {
+      "label": "Optic pluggables",
+      "steps": [
+        "optical_subassembly_installation",
+        "housing_assembly",
+        "software_integration",
+        "testing_and_quality_assurance",
+        "packaging_and_shipping"
+      ],
+      "source": "S2"
+    },
+    "standalone_ont_onu": {
+      "label": "Standalone optical network terminals and optical network units (ONTs / ONUs)",
+      "steps": [
+        "pcb_assembly",
+        "software_integration",
+        "chassis_assembly",
+        "testing_and_quality_assurance",
+        "packaging_and_shipping"
+      ],
+      "source": "S2"
+    }
+  },
+  "station_recordable_steps": [
+    "software_integration",
+    "testing_and_quality_assurance"
+  ]
+}

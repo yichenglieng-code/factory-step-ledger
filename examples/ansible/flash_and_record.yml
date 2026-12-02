@@ -1,0 +1,47 @@
+# Program one unit's firmware, then record the software integration step, pass or fail.
+#
+# Runs on the programming station itself, once per unit:
+#
+#   ansible-playbook flash_and_record.yml \
+#     -e serial=LC16-0001 -e part_number=EX-LC-16 -e image=/images/olt-lc-5.2.1.bin
+#
+# The programming command is site-specific; replace it with the station's own tool.
+# The record command is the only part that involves factory-step-ledger.
+
+- name: Software integration with a ledger record
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    profile: /etc/factory-step-ledger/station.toml
+    ledger: /var/lib/factory-step-ledger
+    record_cmd: >-
+      factory-step-ledger record
+      --profile {{ profile }} --ledger {{ ledger }}
+      --serial {{ serial }} --part-number {{ part_number }}
+      --step software_integration
+      --artifact firmware={{ image }}
+      --procedure-name flash_and_record
+  tasks:
+    - name: Note the start time
+      ansible.builtin.set_fact:
+        started_at: "{{ lookup('ansible.builtin.pipe', 'date -u +%Y-%m-%dT%H:%M:%SZ') }}"
+
+    - name: Program and confirm the image
+      block:
+        - name: Program the firmware image (site-specific)
+          ansible.builtin.command: >-
+            /opt/station/bin/program-unit --serial {{ serial }} --image {{ image }}
+          changed_when: true
+      rescue:
+        - name: Record the failed attempt
+          ansible.builtin.command: "{{ record_cmd }} --outcome fail --started-at {{ started_at }}"
+          changed_when: true
+
+        - name: Stop this unit here
+          ansible.builtin.fail:
+            msg: "programming failed for {{ serial }}; failure recorded in the ledger"
+
+    - name: Record software integration for this unit
+      ansible.builtin.command: "{{ record_cmd }} --outcome pass --started-at {{ started_at }}"
+      changed_when: true

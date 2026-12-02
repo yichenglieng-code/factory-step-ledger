@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/yichenglieng-code/factory-step-ledger/main/schemas/v0/step_record.schema.json",
+  "title": "Step Record",
+  "description": "One manufacturing step performed on one unit at one station, as one line of that station's ledger. Rationale: for some BEAD-funded equipment the Build America, Buy America waiver names manufacturing processes, including software integration and testing and quality assurance, that must be performed in the United States; a manufacturer's certification letter names a location of manufacturing for a product, and recipients must be able to produce compliance documentation on request. When a product is built on more than one line, a per-serial record of where each of those steps ran is what connects a shipped unit to the location the letter names. See docs/sources.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "seq",
+    "prev_record_sha256",
+    "record_sha256",
+    "unit",
+    "step",
+    "step_catalog",
+    "outcome",
+    "started_at",
+    "ended_at",
+    "station",
+    "station_state",
+    "artifacts",
+    "procedure",
+    "provenance"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "Lowercase hex SHA-256."
+    },
+    "utc_time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
+      "description": "ISO 8601 in UTC with millisecond precision and a Z suffix."
+    },
+    "nonempty": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "UUID v4 identifying this record."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Position in this station's ledger, counting from zero with no gaps."
+    },
+    "prev_record_sha256": {
+      "oneOf": [
+        { "$ref": "#/$defs/sha256" },
+        { "type": "null" }
+      ],
+      "description": "record_sha256 of the previous line in the same ledger; null only when seq is 0."
+    },
+    "record_sha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "SHA-256 of this record's canonical JSON (UTF-8, keys sorted, no insignificant whitespace) with this field removed."
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["serial", "part_number"],
+      "properties": {
+        "serial": { "$ref": "#/$defs/nonempty", "description": "The unit's serial number (OpenHTF dut_id)." },
+        "part_number": { "$ref": "#/$defs/nonempty", "description": "Manufacturer part number or orderable SKU." }
+      }
+    },
+    "step": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "description": "Step id from the catalog named in step_catalog, e.g. software_integration or testing_and_quality_assurance."
+    },
+    "step_catalog": {
+      "$ref": "#/$defs/nonempty",
+      "description": "Id of the requirement catalog that defines the step vocabulary, e.g. bead-baba-2024."
+    },
+    "outcome": {
+      "enum": ["pass", "fail", "error", "aborted", "timeout"]
+    },
+    "started_at": { "$ref": "#/$defs/utc_time" },
+    "ended_at": { "$ref": "#/$defs/utc_time" },
+    "station": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["station_id", "site_id", "site_name", "address", "country", "operator_org"],
+      "description": "Where the step ran, as declared by the station's profile.",
+      "properties": {
+        "station_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$" },
+        "site_id": { "$ref": "#/$defs/nonempty" },
+        "site_name": { "$ref": "#/$defs/nonempty" },
+        "address": { "$ref": "#/$defs/nonempty" },
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "ISO 3166-1 alpha-2." },
+        "operator_org": { "$ref": "#/$defs/nonempty", "description": "Organization operating the site, e.g. the contract manufacturer." }
+      }
+    },
+    "station_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_sha256", "software", "instruments"],
+      "description": "What the station was running and the calibration state of its instruments when the step ran.",
+      "properties": {
+        "profile_sha256": { "$ref": "#/$defs/sha256" },
+        "software": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "sha256"],
+            "properties": {
+              "name": { "$ref": "#/$defs/nonempty" },
+              "sha256": { "$ref": "#/$defs/sha256" }
+            }
+          }
+        },
+        "instruments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["model", "serial", "calibration_due", "calibration_current"],
+            "properties": {
+              "model": { "$ref": "#/$defs/nonempty" },
+              "serial": { "$ref": "#/$defs/nonempty" },
+              "calibration_due": {
+                "oneOf": [
+                  { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+                  { "type": "null" }
+                ]
+              },
+              "calibration_current": { "type": ["boolean", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "description": "Digests of what was integrated or confirmed, e.g. the firmware image.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+          "sha256": { "$ref": "#/$defs/sha256" }
+        }
+      }
+    },
+    "procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "framework"],
+      "properties": {
+        "name": { "type": ["string", "null"], "minLength": 1 },
+        "version": { "type": ["string", "null"], "minLength": 1 },
+        "framework": { "type": ["string", "null"], "minLength": 1 }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_org", "collected_by", "collected_at"],
+      "description": "Same shape as the provenance block in bead-compliance-toolkit (schemas/common/v0/provenance.schema.json), so records can travel with that toolkit's evidence.",
+      "properties": {
+        "source_org": { "$ref": "#/$defs/nonempty" },
+        "collected_by": { "$ref": "#/$defs/nonempty" },
+        "collected_at": { "$ref": "#/$defs/utc_time" },
+        "tool": { "$ref": "#/$defs/nonempty" },
+        "methodology_ref": { "$ref": "#/$defs/nonempty" }
+      }
+    }
+  }
+}

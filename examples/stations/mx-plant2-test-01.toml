@@ -1,0 +1,22 @@
+# The same final test, on a line at a fictional site outside the US. Records from this
+# station are legitimate test evidence; the coverage gate simply does not count them as
+# domestic.
+
+station_id = "mx-plant2-test-01"
+steps = ["testing_and_quality_assurance"]
+
+[site]
+site_id = "example-ems-mx-plant2"
+name = "Example EMS, Plant 2"
+address = "200 Example Boulevard, Example City, Mexico"
+country = "MX"
+operator_org = "Example EMS, Inc."
+
+[[software]]
+name = "final test sequence"
+path = "../openhtf_station.py"
+
+[[instruments]]
+model = "Example Optical Power Meter OPM-200"
+serial = "OPM-0913"
+calibration_due = 2028-06-30

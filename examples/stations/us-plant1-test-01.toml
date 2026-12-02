@@ -1,0 +1,25 @@
+# A final test station at a fictional US contract manufacturer.
+
+station_id = "us-plant1-test-01"
+steps = ["testing_and_quality_assurance"]
+
+[site]
+site_id = "example-ems-us-plant1"
+name = "Example EMS, Plant 1"
+address = "100 Example Parkway, Springfield, ST 00000, United States"
+country = "US"
+operator_org = "Example EMS, Inc."
+
+[[software]]
+name = "final test sequence"
+path = "../openhtf_station.py"
+
+[[instruments]]
+model = "Example Optical Power Meter OPM-200"
+serial = "OPM-0042"
+calibration_due = 2028-06-30
+
+[[instruments]]
+model = "Example Traffic Generator TG-10"
+serial = "TG-1107"
+calibration_due = 2028-03-31
